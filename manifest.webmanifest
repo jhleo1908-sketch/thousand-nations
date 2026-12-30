@@ -1,0 +1,29 @@
+{
+ "name": "천 개의 나라",
+ "short_name": "천 개의 나라",
+ "description": "실제 지형으로 만든 3차원 지구에서 한 나라를 이끌고 고대부터 미래까지 정치, 경제, 외교, 전쟁을 결정하는 역사 시뮬레이션 게임입니다.",
+ "lang": "ko",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#050a18",
+ "theme_color": "#050a18",
+ "icons": [
+  {
+   "src": "icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/icon-mask.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

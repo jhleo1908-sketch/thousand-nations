@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>천 개의 나라</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="실제 지형으로 만든 3차원 지구에서 한 나라를 이끌고 고대부터 미래까지 정치, 경제, 외교, 전쟁을 결정하는 역사 시뮬레이션 게임입니다.">
+<meta name="theme-color" content="#050a18">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="천 개의 나라">
+<meta property="og:title" content="천 개의 나라">
+<meta property="og:description" content="실제 지형으로 만든 3차원 지구에서 한 나라를 이끌고 고대부터 미래까지 정치, 경제, 외교, 전쟁을 결정하는 역사 시뮬레이션 게임입니다.">
+<meta property="og:url" content="https://jhleo1908-sketch.github.io/thousand-nations/">
+<link rel="canonical" href="https://jhleo1908-sketch.github.io/thousand-nations/">
+<meta property="og:image" content="https://jhleo1908-sketch.github.io/thousand-nations/icons/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="천 개의 나라">
+<link rel="icon" type="image/png" sizes="64x64" href="icons/icon-64.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<script>
+// the biggest foreign file is asked for before anything else; the script at the end of the page picks it up
+{ const l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.crossOrigin = 'anonymous'; l.href = './vendor/three.module.min.js'; document.head.append(l); }
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style>
+/* only what the waiting screen needs (the same words as in css/game.css), so that it stands before any file has come */
+html,body{margin:0;height:100%;overflow:hidden;background:#050a18}body{position:fixed;inset:0;font:400 15px/1.5 -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','IBM Plex Sans KR','Noto Sans KR','Malgun Gothic',sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased}*{box-sizing:border-box}h1,p{margin:0;padding:0}#app{position:absolute;inset:0;overflow:hidden}canvas{display:block}#globe,#over{position:absolute;inset:0;width:100%;height:100%}
+.loading{position:absolute;inset:0;z-index:90;display:grid;place-content:center;justify-items:center;gap:20px;background:radial-gradient(120% 80% at 50% 120%,#143a78 0,#0a1836 38%,#050a18 74%);color:#fff;text-align:center;padding:24px;transition:opacity .7s}.loading.gone{opacity:0;pointer-events:none}.loading h1{font:800 clamp(38px,11.4vw,62px)/1.1 -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','IBM Plex Sans KR','Noto Sans KR','Malgun Gothic',sans-serif;letter-spacing:-.05em}.loading .lb{width:min(56vw,230px);height:5px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden}.loading .lb i{display:block;height:100%;width:0;border-radius:3px;background:#fff;transition:width .25s}.loading p{font-size:14.5px;color:rgba(255,255,255,.74);min-height:22px}
+</style>
+<link id="fonts" rel="stylesheet" media="print" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link class="css" rel="preload" as="style" href="css/game.css">
+<link class="css" rel="preload" as="style" href="css/money.css">
+<link class="css" rel="preload" as="style" href="css/war.css">
+<link class="css" rel="preload" as="style" href="css/battle.css">
+<link class="css" rel="preload" as="style" href="css/warpanel.css">
+<!-- first files: written by tools/preload.mjs -->
+<link rel="preload" as="script" crossorigin href="src/main.js">
+<link rel="preload" as="script" crossorigin href="src/render/globe.js">
+<link rel="preload" as="script" crossorigin href="src/render/warm.js">
+<link rel="preload" as="script" crossorigin href="src/render/world/view.js">
+<link rel="preload" as="script" crossorigin href="src/engine/db.js">
+<link rel="preload" as="script" crossorigin href="src/engine/money.js">
+<link rel="preload" as="script" crossorigin href="src/ui/dom.js">
+<link rel="preload" as="script" crossorigin href="src/ui/art/icons.js">
+<link rel="preload" as="script" crossorigin href="src/core/audio.js">
+<link rel="preload" as="script" crossorigin href="src/app/load.js">
+<link rel="preload" as="script" crossorigin href="src/app/game.js">
+<link rel="preload" as="script" crossorigin href="src/app/save.js">
+<link rel="preload" as="script" crossorigin href="src/app/cloud.js">
+<link rel="preload" as="script" crossorigin href="src/ui/app.js">
+<link rel="preload" as="script" crossorigin href="src/ui/title.js">
+<link rel="preload" as="script" crossorigin href="src/ui/art/emblems.js">
+<link rel="preload" as="script" crossorigin href="src/app/get.js">
+<link rel="preload" as="script" crossorigin href="src/render/look.js">
+<link rel="preload" as="script" crossorigin href="src/render/surface.js">
+<link rel="preload" as="script" crossorigin href="src/render/borders.js">
+<link rel="preload" as="script" crossorigin href="src/render/sky.js">
+<link rel="preload" as="script" crossorigin href="src/render/camera.js">
+<link rel="preload" as="script" crossorigin href="src/render/models/material.js">
+<link rel="preload" as="script" crossorigin href="src/render/models/civil.js">
+<link rel="preload" as="script" crossorigin href="src/render/world/pool.js">
+<link rel="preload" as="script" crossorigin href="src/render/world/ground.js">
+<link rel="preload" as="script" crossorigin href="src/render/world/towns.js">
+<link rel="preload" as="script" crossorigin href="src/render/world/armies.js">
+<link rel="preload" as="script" crossorigin href="src/render/world/flora.js">
+<link rel="preload" as="script" crossorigin href="src/render/world/roads.js">
+<link rel="preload" as="script" crossorigin href="src/render/world/rivers.js">
+<link rel="preload" as="script" crossorigin href="src/render/world/life.js">
+<link rel="preload" as="script" crossorigin href="src/render/world/lights.js">
+<link rel="preload" as="script" crossorigin href="src/render/world/fx.js">
+<link rel="preload" as="script" crossorigin href="src/render/world/heaven.js">
+<link rel="preload" as="script" crossorigin href="src/render/world/wild.js">
+<link rel="preload" as="script" crossorigin href="src/render/world/labels.js">
+<link rel="preload" as="script" crossorigin href="src/render/world/war.js">
+<link rel="preload" as="script" crossorigin href="src/render/world/clash.js">
+<link rel="preload" as="script" crossorigin href="src/render/world/modes.js">
+<link rel="preload" as="script" crossorigin href="src/engine/core.js">
+<link rel="preload" as="script" crossorigin href="src/engine/names.js">
+<link rel="preload" as="script" crossorigin href="src/engine/military.js">
+<link rel="preload" as="script" crossorigin href="src/engine/geo.js">
+<link rel="preload" as="script" crossorigin href="src/engine/economy.js">
+<link rel="preload" as="script" crossorigin href="src/engine/diplomacy.js">
+<link rel="preload" as="script" crossorigin href="src/engine/finds.js">
+<link rel="preload" as="script" crossorigin href="src/data/rules.js">
+<link rel="preload" as="script" crossorigin href="src/data/turns.js">
+<link rel="preload" as="script" crossorigin href="src/data/canon.js">
+<link rel="preload" as="script" crossorigin href="src/core/util.js">
+<link rel="preload" as="script" crossorigin href="src/data/money.js">
+<link rel="preload" as="script" crossorigin href="src/ui/art/hues.js">
+<link rel="preload" as="script" crossorigin href="src/ui/art/icons_world.js">
+<link rel="preload" as="script" crossorigin href="src/engine/setup.js">
+<link rel="preload" as="script" crossorigin href="src/engine/turn.js">
+<link rel="preload" as="script" crossorigin href="src/engine/commands.js">
+<link rel="preload" as="script" crossorigin href="src/app/pack.js">
+<link rel="preload" as="script" crossorigin href="src/ui/panels/quick.js">
+<link rel="preload" as="script" crossorigin href="src/ui/look.js">
+<link rel="preload" as="script" crossorigin href="src/engine/politics.js">
+<link rel="preload" as="script" crossorigin href="src/engine/counsel.js">
+<link rel="preload" as="script" crossorigin href="src/ui/orders.js">
+<link rel="preload" as="script" crossorigin href="src/ui/war.js">
+<link rel="preload" as="script" crossorigin href="src/ui/coach.js">
+<link rel="preload" as="script" crossorigin href="src/ui/panels/index.js">
+<link rel="preload" as="script" crossorigin href="src/ui/cards.js">
+<link rel="preload" as="script" crossorigin href="src/ui/help.js">
+<link rel="preload" as="script" crossorigin href="src/ui/steps.js">
+<link rel="preload" as="script" crossorigin href="src/ui/words.js">
+<link rel="preload" as="script" crossorigin href="src/app/clock.js">
+<link rel="preload" as="script" crossorigin href="src/data/skies.js">
+<link rel="preload" as="script" crossorigin href="src/engine/nature.js">
+<link rel="preload" as="script" crossorigin href="src/app/talk.js">
+<link rel="preload" as="script" crossorigin href="src/ui/panels/menu.js">
+<link rel="preload" as="script" crossorigin href="src/engine/ai.js">
+<link rel="preload" as="script" crossorigin href="src/engine/people.js">
+<link rel="preload" as="script" crossorigin href="src/engine/profile.js">
+<link rel="preload" as="script" crossorigin href="src/render/studio.js">
+<link rel="preload" as="script" crossorigin href="src/data/flagmap.js">
+<link rel="preload" as="script" crossorigin href="src/render/models/kit.js">
+<link rel="preload" as="script" crossorigin href="src/render/models/cities.js">
+<link rel="preload" as="script" crossorigin href="src/render/models/units.js">
+<link rel="preload" as="script" crossorigin href="src/render/world/shore.js">
+<link rel="preload" as="script" crossorigin href="src/render/world/soil.js">
+<link rel="preload" as="script" crossorigin href="src/render/world/plot.js">
+<link rel="preload" as="script" crossorigin href="src/render/models/blocks.js">
+<link rel="preload" as="script" crossorigin href="src/render/models/works.js">
+<link rel="preload" as="script" crossorigin href="src/render/models/wonders.js">
+<link rel="preload" as="script" crossorigin href="src/render/models/nature.js">
+<link rel="preload" as="script" crossorigin href="src/data/features.js">
+<link rel="preload" as="script" crossorigin href="src/engine/conquest.js">
+<link rel="preload" as="script" crossorigin href="src/engine/research.js">
+<link rel="preload" as="script" crossorigin href="src/engine/history.js">
+<link rel="preload" as="script" crossorigin href="src/data/finds.js">
+<link rel="preload" as="script" crossorigin href="src/engine/events.js">
+<link rel="preload" as="script" crossorigin href="src/data/start.js">
+<link rel="preload" as="script" crossorigin href="src/data/forces.js">
+<link rel="preload" as="script" crossorigin href="src/data/people26.js">
+<link rel="preload" as="script" crossorigin href="src/engine/migrate.js">
+<link rel="preload" as="script" crossorigin href="src/engine/strategic.js">
+<link rel="preload" as="script" crossorigin href="src/engine/missions.js">
+<link rel="preload" as="script" crossorigin href="src/ui/panels/nation.js">
+<link rel="preload" as="script" crossorigin href="src/ui/art/portraits.js">
+<link rel="preload" as="script" crossorigin href="src/data/decrees.js">
+<link rel="preload" as="script" crossorigin href="src/ui/panels/army.js">
+<link rel="preload" as="script" crossorigin href="src/ui/battle.js">
+<link rel="preload" as="script" crossorigin href="src/ui/panels/province.js">
+<link rel="preload" as="script" crossorigin href="src/ui/panels/past.js">
+<link rel="preload" as="script" crossorigin href="src/ui/panels/build.js">
+<link rel="preload" as="script" crossorigin href="src/ui/panels/tech.js">
+<link rel="preload" as="script" crossorigin href="src/ui/panels/diplo.js">
+<link rel="preload" as="script" crossorigin href="src/ui/panels/war.js">
+<link rel="preload" as="script" crossorigin href="src/ui/panels/people.js">
+<link rel="preload" as="script" crossorigin href="src/ui/panels/history.js">
+<link rel="preload" as="script" crossorigin href="src/data/talk.js">
+<link rel="preload" as="script" crossorigin href="src/app/places.js">
+<link rel="preload" as="script" crossorigin href="src/ui/guide.js">
+<link rel="preload" as="script" crossorigin href="src/engine/looks.js">
+<link rel="preload" as="script" crossorigin href="src/render/scenes.js">
+<link rel="preload" as="script" crossorigin href="src/data/missions.js">
+<link rel="preload" as="script" crossorigin href="src/ui/chart.js">
+<meta id="early" content="data/ids.json data/world.json data/nations.json data/ages.json data/people.json data/events.json data/wonders.json data/names.json data/scens.json data/feats.json data/tiles.json data/tiles2.json data/tiles3.json tex/base2k.webp tex/sea2k.webp tex/coast4k.webp tex/height4k.png tex/detail.webp tex/waves.webp tex/nature.webp tex/clouds.webp tex/moon.webp">
+<!-- end of first files -->
+</head>
+<body>
+<div id="app">
+<canvas id="globe" aria-label="지구"></canvas>
+<canvas id="over" aria-hidden="true"></canvas>
+<div id="ui"></div>
+<div class="loading" id="loading" role="status"><h1>천 개의 나라</h1><div class="lb"><i></i></div><p>세계 지도를 펼치고 있습니다.</p></div>
+</div>
+<script>
+// three.js (MIT) lies unmodified in vendor/; if it cannot be read, public servers are asked
+(() => {
+  // the letters come from a foreign server as well: nobody waits for them to see the page
+  { const f = document.getElementById('fonts'), on = () => { f.media = 'all'; }; if (f.sheet) on(); else f.addEventListener('load', on); }
+  // the styles of the game are not needed for the waiting screen (main.js waits for them before it shows anything else)
+  window.styles = Promise.all([...document.querySelectorAll('link.css')].map(l => new Promise(ok => { l.addEventListener('load', () => l.sheet && ok()); l.addEventListener('error', ok); l.rel = 'stylesheet'; })));
+  // the books and pictures of the first screen are asked for now, long before the code that wants them is there (src/app/get.js picks them up)
+  const early = window.early = {}; for (const f of document.getElementById('early').content.split(' ')) { const json = f.endsWith('.json'); (early[f] = fetch(f, json ? {} : { priority: 'low' }).then(r => { if (!r.ok) throw new Error(f); return json ? r.json() : r.blob(); })).catch(() => { }); }
+  const at = '/three@0.170.0/build/three.module.min.js', own = './vendor/three.module.min.js';
+  const from = [own, 'https://cdn.jsdelivr.net/npm' + at, 'https://unpkg.com' + at];
+  const start = url => { const m = document.createElement('script'), s = document.createElement('script'); m.type = 'importmap'; m.textContent = JSON.stringify({ imports: { three: url } }); document.head.append(m); s.type = 'module'; s.src = 'src/main.js'; s.onerror = fail; document.body.append(s); };
+  const fail = () => { const box = document.getElementById('loading'), p = box.querySelector('p'), b = document.createElement('button'); if (box.querySelector('button')) return; p.textContent = '게임을 불러오지 못했습니다. 인터넷 연결을 살펴보고 다시 열어 주세요.'; b.type = 'button'; b.className = 'b main'; b.textContent = '다시 열기'; b.onclick = () => location.reload(); box.append(b); };
+  const ask = i => { if (i >= from.length) return fail(); const l = document.createElement('link'); let done = false; const end = ok => { if (done) return; done = true; clearTimeout(t); if (ok) start(from[i]); else { l.remove(); ask(i + 1); } }; const t = setTimeout(() => end(false), 20000); l.rel = 'preload'; l.as = 'script'; l.crossOrigin = 'anonymous'; l.href = from[i]; l.onload = () => end(true); l.onerror = () => end(false); document.head.append(l); };
+  ask(0);
+})();
+</script>
+</body>
+</html>

@@ -177,7 +177,7 @@ export class War {
     } catch (e) { console.error(e); V.scene.skip(); } finally { if (id === this.run) this.busy = false; }
     app.refresh(); if (app.cur) app.draw(); app.mood?.(); this.emit(took.length ? 'taken' : fights.length ? 'battle' : 'done', r); if (S.over && !S.cont) return app.cards.end(); await this.over(); if (!on()) return; this.lines(fights.filter(b => !show.includes(b) && b !== fights[fights.length - 1])); const ask = this.waiting(r.ask); if (ask) return this.decide(ask.id); this.result(c, r, nx, fights);
   }
-  async fight(b, secs) { const { app } = this, { G } = app, s = app.audio.clash?.(eraOf(G), { secs }); if (app.set.calm) secs = 1.2; if (await lim(app.view.clash(b, G, { secs }), secs * 2600 + 2500)) app.view.scene.skip(); s?.stop?.(); this.emit('battle', b); }
+  async fight(b, secs) { const { app } = this, { G } = app; app.eggs.guest(b, secs); const s = app.audio.clash?.(eraOf(G), { secs }); if (app.set.calm) secs = 1.2; if (await lim(app.view.clash(b, G, { secs }), secs * 2600 + 2500)) app.view.scene.skip(); s?.stop?.(); app.eggs.guestGone(); this.emit('battle', b); }
   // land that is ours: the wave of colour, the sound, and what comes in flies to the bar above
   async win(took, short) {
     if (!took.length) return; const { app } = this, { G } = app, cap = took.some(t => this.first(t)), ring = () => { if (rung) return; rung = true; app.audio.sfx(cap ? 'taken_cap' : 'taken'); buzz(30); this.loot(took); }; let rung = false; if (this.fast) { app.view.scene.skip(); return ring(); }

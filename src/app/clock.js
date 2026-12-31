@@ -16,7 +16,7 @@ export class Clock {
     const a = this.app, S = a.S; if (!S || a.mode !== 'play') return 'off'; if (a.busy) return 'busy'; if (S.over && !S.cont) return 'over'; if (a.modals.childElementCount) return 'card'; if (a.due.length) return 'decide'; if (a.tour?.on || a.coach?.on || a.opening) return 'tour'; if (a.choose) return 'choose'; if (a.war?.holds) return 'war'; if (a.orders.on) return 'order'; if (a.cur && a.set.still !== 0) return 'panel'; return '';
   }
   play(on = true, why = '', go = null) { const w = this.why; this.on = !!on; this.why = on ? '' : why; this.go = on ? null : go; if (on) this.last = 0; this.app.drawTurn(); if (w !== this.why && this.app.G && this.app.mode === 'play') this.app.drawCounsel(); this.app.globe.wake(.3); }
-  toggle() { this.play(!this.on); this.app.audio.sfx(this.on ? 'open' : 'close'); }
+  toggle() { this.play(!this.on); this.app.eggs.beat(); this.app.audio.sfx(this.on ? 'open' : 'close'); }
   // a new game or a loaded one begins at the first day of its year
   reset(on) { this.t = 0; this.on = !!on; this.why = ''; this.go = null; this.last = 0; this.txt = ''; this.paint(true); }
   setPace(i) { this.app.set.pace = (i + PACE.length) % PACE.length; this.app.applySettings('pace'); this.app.drawTurn(); }

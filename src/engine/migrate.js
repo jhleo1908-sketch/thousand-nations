@@ -33,7 +33,9 @@ export function migrate(DB, S) {
   const N0 = S.P.length, NP = DB.NP; if (N0 > NP) throw new Error('this record comes from a newer version');
   const D0 = { met: {}, wm: [], wonders: [], first: {}, hv: new Array(8).fill(1), news: [], offers: [], ev: [], flags: {}, pd: {}, risen: {}, R: {}, W: [], hist: {} }; fill(S, D0); fill(S.hist, { own0: S.P.map(x => x.o), own: [], chron: [], rul: [] });
   if (N0 < NP) grow(DB, S, N0, NP); if (!Array.isArray(S.seen)) S.seen = []; while (S.seen.length < DB.NN) S.seen.push(0); if (S.seen.length > DB.NN) S.seen.length = DB.NN;
-  const n0 = blank({ rng: 1, seed: 1, year: S.year }, '', { cu: 'kor', tech: [], pol: undefined }); delete n0.rl; for (const q of S.N) fill(q, n0); return S;
+  const n0 = blank({ rng: 1, seed: 1, year: S.year }, '', { cu: 'kor', tech: [], pol: undefined }); delete n0.rl; for (const q of S.N) fill(q, n0);
+  /* games of 2026: who was first in space, and what the world has long behind it */
+  if (S.scen === 'today') { if (!S.sf) { const r = S.N.findIndex(q => q.k === 'russia'); S.sf = { 1: [r, 1957], 2: [r, 1961] }; } fill(S.evw || (S.evw = {}), { atom_secret: 1, nations_council: 1 }); } return S;
 }
 
 function grow(DB, S, N0, NP) {

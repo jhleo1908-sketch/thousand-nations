@@ -3,7 +3,7 @@
 //   DB static data (never changes), S the saved state (plain JSON), C caches (can always be rebuilt from S).
 import { ERAS, POLITY, TRAITS, EFFECTS, TRACK_KEYS, ESTATE_KEYS } from '../data/rules.js';
 import { clamp } from '../core/util.js';
-import { eraAt, stepAt } from './db.js';
+import { eraAt, stepAt } from './db.js'; import { today } from './names.js';
 
 export const TI = Object.fromEntries(TRACK_KEYS.map((k, i) => [k, i])); // track key -> index into province.b
 export const relKey = (a, b) => a < b ? a + '-' + b : b + '-' + a;
@@ -166,7 +166,7 @@ export function sync(G) { if (G.C.dirty) { G.C.dirty = false; index(G); } }
 // ---------------------------------------------------------------- news and chronicle
 // news: what the player reads this turn. sev 0 routine, 1 notable, 2 important (stops automatic turns).
 // o: {p: province to show, n: nation concerned, h: person, ic: icon key}
-export function news(G, kind, text, sev = 0, o = {}) { if (G.S.news.length < 400) G.S.news.push({ k: kind, x: text, sev, ...o }); }
+export function news(G, kind, text, sev = 0, o = {}) { if (G.S.news.length < 400) G.S.news.push({ k: kind, x: today(G, text), sev, ...o }); }
 // chronicle: kept forever. big = shown in the world history as well
 export function chron(G, kind, n, text, o = {}) { const { S } = G; S.hist.chron.push({ t: S.turn, y: S.year, k: kind, n, x: text, ...o }); if (S.hist.chron.length > 6000) S.hist.chron.splice(0, 500); }
 export const knows = (G, n) => G.S.me < 0 || n === G.S.me || !!G.S.met[n]; // has the player met this nation?

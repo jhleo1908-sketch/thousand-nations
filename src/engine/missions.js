@@ -1,7 +1,7 @@
 // Missions (과업): up to three open tasks for the player's nation. The written ones follow the real story of the nation,
 // the others are chosen by the situation. Language and texts: data/missions.js. State: S.ms = { me, cur, done, no, off, last }
 //   cur: [{ id, k: key, p?: province, n?: nation, v?: goal, b?: value at the start, x?: detail, t: turn, d?: turn when it was fulfilled }]
-import { MISSIONS, PATTERNS } from '../data/missions.js';
+import { modernSum } from '../data/turns.js'; import { MISSIONS, PATTERNS } from '../data/missions.js';
 import { TRACKS, POLITY, TRACK_KEYS } from '../data/rules.js';
 import { CULTURES } from '../data/canon.js';
 import { clamp, hash, num, fill } from '../core/util.js';
@@ -116,8 +116,10 @@ const where = (G, n, c) => { const m = BY[c.k], W = words(G, n, { p: c.p ?? -1, 
 const ctx = (G, n, c) => ({ p: c.p >= 0 && G.S.P[c.p].o === n ? c.p : G.S.N[n].cap, nb: c.n ?? -1, rv: c.n ?? -1 });
 // the gifts of a mission, written like the effects of the events
 export const rewardOf = m => m.r;
+// a modern state's income is so great that a reward needs a sum of its own, as for cards and finds
+const pay = (G, m) => m.r.map(f => f[0] === 'gold' && G.S.year > 1900 ? ['gold', modernSum(G.S.year, f[1])] : f);
 export function missionList(G) {
-  const s = ensure(G); if (!s) return []; const n = G.S.me; return s.cur.filter(c => possible(G, n, c) || c.d !== undefined).map(c => { const m = BY[c.k], W = where(G, n, c), r = measure(G, n, c), x = ctx(G, n, c); return { id: c.id, title: fill(m.t, W), why: fill(m.d, W), prog: r.prog, text: r.text, need: r.need, done: r.done, reward: m.r.map(f => effText(G, n, f, x)).filter(Boolean), go: K[m.c[0]].go(G, n, m, c), story: m.n ? 1 : 0, since: c.t, swap: G.S.turn - s.last >= SWAP ? 0 : SWAP - (G.S.turn - s.last) }; });
+  const s = ensure(G); if (!s) return []; const n = G.S.me; return s.cur.filter(c => possible(G, n, c) || c.d !== undefined).map(c => { const m = BY[c.k], W = where(G, n, c), r = measure(G, n, c), x = ctx(G, n, c); return { id: c.id, title: fill(m.t, W), why: fill(m.d, W), prog: r.prog, text: r.text, need: r.need, done: r.done, reward: pay(G, m).map(f => effText(G, n, f, x)).filter(Boolean), go: K[m.c[0]].go(G, n, m, c), story: m.n ? 1 : 0, since: c.t, swap: G.S.turn - s.last >= SWAP ? 0 : SWAP - (G.S.turn - s.last) }; });
 }
 
 // ---------------------------------------------------------------- the turn and the command
@@ -126,9 +128,9 @@ export function missionsTurn(G) {
   const s = ensure(G); if (!s) return; const n = G.S.me; s.cur = s.cur.filter(c => c.d !== undefined || possible(G, n, c)); for (const c of s.cur) if (c.d === undefined && measure(G, n, c).done) fulfil(G, n, c, true); fillUp(G, n);
 }
 export function mission(G, n, cmd) {
-  if (n !== G.S.me) return no('과업은 우리 나라만의 일입니다.'); const s = ensure(G), i = s ? s.cur.findIndex(c => c.id === cmd.id) : -1; if (i < 0) return no('이미 지나간 과업입니다.'); const c = s.cur[i], m = BY[c.k], r = measure(G, n, c);
+  if (n !== G.S.me) return no('과업은 우리나라만의 일입니다.'); const s = ensure(G), i = s ? s.cur.findIndex(c => c.id === cmd.id) : -1; if (i < 0) return no('이미 지나간 과업입니다.'); const c = s.cur[i], m = BY[c.k], r = measure(G, n, c);
   if (cmd.drop) { if (r.done) return no('이미 이룬 과업입니다. 보상을 받으세요.'); const w = SWAP - (G.S.turn - s.last); if (w > 0) return no(`${w}턴 뒤에 다시 바꿀 수 있습니다.`); s.cur.splice(i, 1); s.off[c.k] = G.S.turn; s.last = G.S.turn; fillUp(G, n); return { ok: true, list: s.cur.map(c => c.id) }; }
-  if (!r.done) return no('아직 이루지 못한 과업입니다.'); if (c.d === undefined) fulfil(G, n, c, false); const x = ctx(G, n, c), got = m.r.map(f => effText(G, n, f, x)).filter(Boolean); for (const f of m.r) apply(G, n, f, x); s.cur.splice(i, 1); s.done[c.k] = G.S.turn; sync(G); refreshNation(G, n); calc(G, n); fillUp(G, n); return { ok: true, title: fill(m.t, where(G, n, c)), got };
+  if (!r.done) return no('아직 이루지 못한 과업입니다.'); if (c.d === undefined) fulfil(G, n, c, false); const x = ctx(G, n, c), got = pay(G, m).map(f => effText(G, n, f, x)).filter(Boolean); for (const f of pay(G, m)) apply(G, n, f, x); s.cur.splice(i, 1); s.done[c.k] = G.S.turn; sync(G); refreshNation(G, n); calc(G, n); fillUp(G, n); return { ok: true, title: fill(m.t, where(G, n, c)), got };
 }
 // for tests: which written missions could start right now
 export function probe(G, n) { const ok = [], bad = []; for (const m of written(G, n)) (begin(G, n, m, {}) ? ok : bad).push(m.k); return { ok, bad }; }

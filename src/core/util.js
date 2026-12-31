@@ -21,6 +21,8 @@ export const hash = s => { let h = 2166136261; for (const c of String(s)) { h ^=
 const digitsFinal = { 0: 1, 1: 8, 2: 0, 3: 1, 4: 0, 5: 0, 6: 1, 7: 8, 8: 8, 9: 0 }; // final consonant when a number is read aloud (8 = ㄹ)
 function finalOf(w) { const s = String(w).replace(/[\s)\]}'"”’.,!?]+$/, ''); const c = s.charCodeAt(s.length - 1); if (c >= 0xAC00 && c <= 0xD7A3) return (c - 0xAC00) % 28; const d = s[s.length - 1]; return d in digitsFinal ? digitsFinal[d] : 0; }
 // josa('고려','은') -> '고려는'.  kinds: 은 이 을 과 으로 이라 아 이여
+// a name in quotation marks with its particle: the mark must not hide the last letter
+export const qj = (s, kind) => `'${s}'${josa(s, kind).slice(s.length)}`;
 export function josa(w, kind) {
   const f = finalOf(w), b = f > 0;
   switch (kind) {

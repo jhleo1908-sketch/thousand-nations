@@ -15,7 +15,7 @@ export class WorldView {
   steps(G) { let same = false; return [() => { const a = this.G?.S, b = G.S; this.on = a && a.seed === b.seed && a.scen === b.scen && b.turn - a.turn >= 0 && b.turn - a.turn < 2 && this.own; same = !!this.on; this.G = G; this.tint(this.nc.update(G)); this.tilled(G); this.paint(); }, () => this.syncTowns(G), () => { this.syncLights(G); this.syncArmies(G); }, () => this.syncNames(G, same && !this.still ? (this.secs || 1.7) * .8 : 0)]; }
   // col: the clear tone of the land, firm: the same hue for lines, roofs, soldiers and plates
   tint(col) { this.col = col; const F = this.firm ||= [], K = this.fk ||= [], T = this.lin ||= []; col.forEach((c, i) => { if (c && K[i] !== c) { K[i] = c; F[i] = firmOf(c); T[i] = lin(roofOf(c)); } }); }
-  syncLights(G) { const { S, C } = G, L = []; for (let p = 0; p < S.P.length; p++) { const q = S.P[p]; if (q.pop > 0 && this.known(G, p)) L.push({ p, pop: q.pop, era: q.o >= 0 ? C.N[q.o]?.era ?? 0 : 0, pc: q.o >= 0 ? C.N[q.o]?.pc || 0 : 0 }); } this.lights.set(L); }
+  syncLights(G) { const { S, C } = G, L = []; for (let p = 0; p < S.P.length; p++) { const q = S.P[p]; if (q.pop > 0 && this.known(G, p)) L.push({ p, pop: q.pop, era: q.o >= 0 ? C.N[q.o]?.era ?? 0 : 0, pc: q.o >= 0 ? C.N[q.o]?.pc || 0 : 0 }); } this.lights.set(L); this.flora.hide(S.P.map((q, p) => this.known(G, p) ? 0 : 1)); }
   // ---- land colours
   // Land that changed hands takes its new colour like ink that runs in: from where the new owner already stood, wave after wave; a new nation grows out of its capital.
   front(prev, now, secs) {
@@ -89,6 +89,9 @@ export class WorldView {
   clash(rep, G = this.G, o = {}) { return this.scene.clash(rep, G, o); } take(list, G = this.G, o = {}) { return this.scene.take(list, G, o); } hold(list, G = this.G) { this.scene.hold(list, G); } get handled() { return this.scene.handled; }
   goTo(node, dist = 16, ms = 900) { const [a, b] = this.ground.at(node); return this.g.flyTo(a, b, dist, ms); }
   // distance at which all land of a nation fits on the screen
-  frameNation(G, n) { const ps = G.C.N[n].provs, C = this.ground.at(G.S.N[n].cap); let m = 3; for (const p of ps) { const w = this.DB.P[p], d = Math.hypot(w.lat - C[0], (w.lon - C[1]) * Math.cos(C[0] * .01745)) * 1.745; if (d < 40) m = Math.max(m, d); } return Math.min(90, Math.max(20, m * 2.6)); }
+  // the middle of the home country: all own land that hangs together with the capital, by area, but never so far that the capital leaves the picture
+  homeOf(G, n) { const { S, C } = G, cap = S.N[n].cap, A = this.ground.at(cap), k = Math.cos(A[0] * .01745), own = new Set(C.N[n].provs), Q = [cap], seen = new Set(Q); let x = 0, y = 0, w = 0; for (let i = 0; i < Q.length && i < 90; i++) { const P = this.DB.P[Q[i]], a = Math.sqrt(P.area || 1e4), dx = ((P.lon - A[1] + 540) % 360 - 180) * k, dy = P.lat - A[0]; if (Math.hypot(dx, dy) < 16) { x += dx * a; y += dy * a; w += a; } for (const [r] of P.adj) if (own.has(r) && !seen.has(r)) { seen.add(r); Q.push(r); } } if (!w) return A; x /= w; y /= w; const l = Math.hypot(x, y), m = l > 5 ? 5 / l : 1; return [A[0] + y * m, A[1] + x * m / Math.max(.2, k)]; }
+  goHome(G, n, ms = 900) { const [a, b] = this.homeOf(G, n); return this.g.flyTo(a, b, Math.min(60, Math.max(20, this.frameNation(G, n, [a, b]) * .8)), ms); }
+  frameNation(G, n, at) { const ps = G.C.N[n].provs, C = at || this.ground.at(G.S.N[n].cap); let m = 3; for (const p of ps) { const w = this.DB.P[p], d = Math.hypot(w.lat - C[0], (w.lon - C[1]) * Math.cos(C[0] * .01745)) * 1.745; if (d < 40) m = Math.max(m, d); } return Math.min(90, Math.max(20, m * 2.6)); }
 }
 export { along };

@@ -20,9 +20,9 @@ export function techCost(G, n, id, parts = null, W = undefined) {
   if (parts) { parts.push(['기본 비용', base]); if (ahead > 1) parts.push(['시대를 앞선 연구', Math.min(24, ahead) - 1]); if (late < 1) parts.push(['이미 알려진 지식', late - 1]); if (sp < 1) parts.push(['이웃 나라에서 배움', sp - 1]); } return Math.max(1, v);
 }
 export const turnsLeft = (G, n, id) => Math.ceil(Math.max(0, techCost(G, n, id) - (G.S.N[n].rd[id] || 0)) / Math.max(.01, G.C.N[n].rp || 1));
-export function setResearch(G, n, id) { const t = G.DB.tech[id]; if (!t) return no('알 수 없는 기술입니다.'); if (has(G, n, id)) return no('이미 알고 있는 기술입니다.'); const q = G.S.N[n]; if (!t.req.every(r => has(G, n, r))) return setQueue(G, n, pathTo(G, n, id)); q.cur = id; q.queue = q.queue.filter(x => x !== id); return { ok: true }; }
+export function setResearch(G, n, id) { const t = Object.hasOwn(G.DB.tech, id) ? G.DB.tech[id] : null; if (!t) return no('알 수 없는 기술입니다.'); if (has(G, n, id)) return no('이미 알고 있는 기술입니다.'); const q = G.S.N[n]; if (!t.req.every(r => has(G, n, r))) return setQueue(G, n, pathTo(G, n, id)); q.cur = id; q.queue = q.queue.filter(x => x !== id); return { ok: true }; }
 export function pathTo(G, n, id) { const out = [], go = x => { if (has(G, n, x) || out.includes(x)) return; for (const r of G.DB.tech[x].req) go(r); out.push(x); }; go(id); return out.sort((a, b) => G.DB.tech[a].year - G.DB.tech[b].year); }
-export function setQueue(G, n, list) { const q = G.S.N[n]; q.queue = [...new Set(list)].filter(x => G.DB.tech[x] && !has(G, n, x)); q.cur = null; nextTech(G, n); return { ok: true, queue: q.queue }; }
+export function setQueue(G, n, list) { if (!Array.isArray(list)) return no('알 수 없는 기술입니다.'); const q = G.S.N[n]; q.queue = [...new Set(list)].filter(x => Object.hasOwn(G.DB.tech, x) && !has(G, n, x)); q.cur = null; nextTech(G, n); return { ok: true, queue: q.queue }; }
 function nextTech(G, n) { const q = G.S.N[n]; q.queue = q.queue.filter(x => !has(G, n, x)); const i = q.queue.findIndex(x => G.DB.tech[x].req.every(r => has(G, n, r))); if (i >= 0) q.cur = q.queue.splice(i, 1)[0]; }
 // how: research | share | war | event | setup
 // what a technology brings, in a few words: its strongest effect and the first new thing that can be made
@@ -33,7 +33,7 @@ export function learn(G, n, id, how = 'research') {
   const first = !(S.first = S.first || {})[id]; if (first) { S.first[id] = [n, S.year]; q.cult = (q.cult || 0) + 20; q.legit = Math.min(100, q.legit + 1); }
   if (n === S.me) news(G, 'tech', `'${t.ko}' 기술을 ${how === 'share' ? '전해 받았습니다' : how === 'war' ? '전쟁에서 익혔습니다' : '익혔습니다'}.${first ? ' 세계에서 가장 먼저입니다.' : ''}${gains(G, t)}`, 1, { t: id, ic: 't_' + id }); else if (first && S.met[n]) news(G, 'tech', `${josa(nationName(G, n), '이')} 세계 최초로 '${t.ko}' 기술을 익혔습니다.`, 0, { n, t: id, ic: 't_' + id });
   if (first) chron(G, 'tech', n, `세계에서 처음으로 '${t.ko}' 기술을 익혔다.`, { tech: id, big: t.id === 'writing' || t.id === 'printing' || t.id === 'steam' || t.id === 'nuclear' || t.id === 'agi' || t.id === 'starship' ? 1 : 0 });
-  if (C.N[n].era > e0) { if (n === S.me) news(G, 'era', `우리 나라가 ${ERAS[C.N[n].era].ko} 문명으로 접어들었습니다.`, 2, { n, ic: 'era_' + C.N[n].era }); chron(G, 'era', n, `${ERAS[C.N[n].era].ko} 문명으로 접어들었다.`); }
+  if (C.N[n].era > e0) { if (n === S.me) news(G, 'era', `우리나라가 ${ERAS[C.N[n].era].ko} 문명으로 접어들었습니다.`, 2, { n, ic: 'era_' + C.N[n].era }); chron(G, 'era', n, `${ERAS[C.N[n].era].ko} 문명으로 접어들었다.`); }
 }
 export function researchTurn(G) {
   const { S, C } = G; for (const n of C.order) { const q = S.N[n], c = C.N[n]; if (!S.N[n].alive) continue; let rp = c.rp, W = null; for (let g = 0; g < 4 && rp > 0; g++) { if (!q.cur) { nextTech(G, n); if (!q.cur) { if (n === S.me && !q.auto.res) { q.idle = (q.idle || 0) + rp; break; } q.cur = choose(G, n, W ||= teachers(G, n)); } } if (!q.cur) { q.sci = (q.sci || 0) + rp; break; } const need = techCost(G, n, q.cur, null, W ||= teachers(G, n)) - (q.rd[q.cur] || 0); if (rp >= need) { rp -= Math.max(0, need); learn(G, n, q.cur); } else { q.rd[q.cur] = (q.rd[q.cur] || 0) + rp; rp = 0; } }

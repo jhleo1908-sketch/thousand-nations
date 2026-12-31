@@ -352,3 +352,5 @@ input[type=range]{-webkit-appearance:none;appearance:none;height:44px;background
 .fwar .wait{flex:1}.fwar .wait i{display:block;width:78%;height:11px;margin-top:8px;border-radius:6px;background:linear-gradient(90deg,var(--line2) 30%,#f7f8fb 50%,var(--line2) 70%) 0/300% 100%;animation:fwait 1.4s linear infinite}@keyframes fwait{from{background-position:100% 0}to{background-position:0 0}}
 .fwar>span:last-child:not(.wait){animation:fade .3s both}
 @media (prefers-reduced-motion:reduce){.fwar .wait i,.opened :is(.dangers,.side,.pace,.warbar,.todo){animation:none}}
+/* larger letters in the windows, by the player's wish */
+.big .sbody,.big .shead,.big .cobub{zoom:1.12}.big .card .cbody,.big .card .opts{zoom:1.1}.big .cobub{width:min(290px,calc(100% - 40px))}

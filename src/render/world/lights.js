@@ -1,6 +1,6 @@
 // The lights of towns on the dark side: hearths and lamps in old times, whole glowing coasts once there is electricity.
 import * as THREE from 'three'; import { place, R } from '../look.js'; import { rnd } from './ground.js';
-const COL = [['#ff8a3c', .30], ['#ff9040', .36], ['#ff9646', .42], ['#ffa050', .50], ['#ffb566', .66], ['#ffc67a', .74], ['#ffd294', .80], ['#fbe6c4', .88]].map(([c, a]) => { const k = new THREE.Color(c); return [k.r * a, k.g * a, k.b * a]; });
+const COL = [['#ff8a3c', .78], ['#ff9040', .82], ['#ff9646', .86], ['#ffa050', .90], ['#ffb566', .66], ['#ffc67a', .74], ['#ffd294', .80], ['#fbe6c4', .88]].map(([c, a], i) => { const k = new THREE.Color(c); if (i < 4) k.convertLinearToSRGB(); return [k.r * a, k.g * a, k.b * a]; });
 const MAX = 20;
 export class Lights {
   constructor(ground, P) {
@@ -12,9 +12,9 @@ export class Lights {
   // L: [{p, pop (thousands), era, pc (income of one person)}]
   set(L) {
     let n = 0; const o = [0, 0, 0], put = (la, lo, c, s) => { place(la, lo, R + this.g.g.heightAt(la, lo) + .03, o); this.pos.set(o, n * 3); this.col.set(c, n * 3); this.siz[n++] = s; };
-    for (const { p, pop: pop0, era, pc } of L) { const pop = pop0 * (era < 4 ? 1 : Math.min(1.25, Math.max(.05, pc / 7000))); const w = this.W[p], c = COL[era] || COL[0], q = this.g.P[p], m = Math.sqrt(pop / 1000), e = era < 4 ? .55 : era < 5 ? .8 : 1; put(q[0], q[1], c, (.55 + .62 * Math.min(3.2, m)) * e); const k = Math.min(MAX - 1, Math.floor(m * (era < 4 ? .8 : era < 5 ? 2.4 : 6))), r = Math.sqrt((w.area || 40000) / Math.PI) / 111; for (let i = 0; i < k; i++) { const a = rnd(p * 31 + i) * 6.283, d = r * (.16 + .74 * Math.sqrt(rnd(p * 17 + i + 5))), la = q[0] + Math.cos(a) * d, lo = q[1] + Math.sin(a) * d / Math.max(.2, Math.cos(q[0] * .01745)); if (Math.abs(la) < 84 && this.g.land(la, lo)) put(la, lo, c, (.24 + .40 * rnd(p + i * 7)) * (1 + Math.min(1, m * .3)) * e); } }
+    for (const { p, pop: pop0, era, pc } of L) { const pop = pop0 * (era < 4 ? 1 : Math.min(1.25, Math.max(.05, pc / 7000))); const w = this.W[p], c = COL[era] || COL[0], q = this.g.P[p], m = Math.sqrt(pop / 1000), e = era < 4 ? .95 : era < 5 ? .9 : 1; put(q[0], q[1], c, (.55 + .62 * Math.min(3.2, m)) * e); const k = Math.min(MAX - 1, Math.floor(m * (era < 4 ? .8 : era < 5 ? 2.4 : 6))), r = Math.sqrt((w.area || 40000) / Math.PI) / 111; for (let i = 0; i < k; i++) { const a = rnd(p * 31 + i) * 6.283, d = r * (.16 + .74 * Math.sqrt(rnd(p * 17 + i + 5))), la = q[0] + Math.cos(a) * d, lo = q[1] + Math.sin(a) * d / Math.max(.2, Math.cos(q[0] * .01745)); if (Math.abs(la) < 84 && this.g.land(la, lo)) put(la, lo, c, (.24 + .40 * rnd(p + i * 7)) * (1 + Math.min(1, m * .3)) * e); } }
     this.geo.setDrawRange(0, n); for (const k of ['position', 'tint', 'size']) this.geo.attributes[k].needsUpdate = true;
   }
-  update(f) { const a = f.night * Math.min(1, Math.max(0, (f.dist - 9) / 12)); this.group.visible = a > .01; if (a > .01) { this.u.uA.value = a; this.u.uPx.value = f.pxPerUnit * f.dpr * f.dist; this.u.uT.value = f.time; this.u.uD.value = f.dpr; } return false; }
+  update(f) { const a = f.night * Math.min(1, Math.max(0, (f.dist - 4) / 9)); this.group.visible = a > .01; if (a > .01) { this.u.uA.value = a; this.u.uPx.value = f.pxPerUnit * f.dpr * f.dist; this.u.uT.value = f.time; this.u.uD.value = f.dpr; } return false; }
   dispose() { this.geo.dispose(); this.mat.dispose(); }
 }

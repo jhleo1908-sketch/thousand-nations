@@ -1,11 +1,13 @@
 // Words shared by several panels: treaty terms, feelings, comparisons.
-import { h, ic, bar, btn } from './dom.js'; import { flag } from './look.js'; import { josa, num, pct, clamp } from '../core/util.js'; import { GOALS, TREATIES, opinion, score, scoreFor } from '../engine/diplomacy.js'; import { treaty, atWar, overlord, sameBloc } from '../engine/core.js';
+import { h, ic, bar, btn } from './dom.js'; import { flag } from './look.js'; import { josa, num, pct, clamp } from '../core/util.js'; import { GOALS, TREATIES, opinion, score, scoreFor } from '../engine/diplomacy.js'; import { treaty, atWar, overlord, sameBloc } from '../engine/core.js'; import { isModern, today } from '../engine/names.js';
 export const feel = v => v > 60 ? ['굳은 우정', 'good'] : v > 30 ? ['우호', 'good'] : v > 8 ? ['호감', 'good'] : v > -8 ? ['무덤덤', 'soft'] : v > -30 ? ['경계', 'warn'] : v > -60 ? ['적대', 'bad'] : ['원한', 'bad'];
 // the same as a whole sentence about somebody who looks at us
 export const feelSay = v => v > 60 ? '우리를 굳게 믿습니다' : v > 30 ? '우리와 사이가 좋습니다' : v > 8 ? '우리를 좋게 봅니다' : v > -8 ? '우리에게 별다른 마음이 없습니다' : v > -30 ? '우리를 경계합니다' : v > -60 ? '우리를 미워합니다' : '우리에게 깊은 원한을 품고 있습니다';
 export const VT = { trib: '조공국', vassal: '속국', puppet: '괴뢰국', dominion: '자치령' };
 // "함흥, 길주 등 5곳"
 export const places = (app, L, k = 2) => L.length > k ? `${L.slice(0, k).map(p => app.city(p)).join(', ')} 등 ${L.length}곳` : L.map(p => app.city(p)).join(', ');
+// a finished window or card in the words of its time (names.js, today): only what is shown changes
+export function timely(app, el) { if (!app.S || !isModern(app.G) || !el) return; const W = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); for (let t = W.nextNode(); t; t = W.nextNode()) { const a = t.data, b = today(app.G, a); if (a !== b) t.data = b; } }
 export function termText(app, t) { switch (t.k) { case 'prov': return `${app.city(t.p)} 할양`; case 'annex': return '나라 전체 합병'; case 'vassal': return '속국으로 삼음'; case 'gold': return `배상금 (한 턴 수입의 ${Math.round(t.v * 10) / 10}배)`; case 'free': return `${places(app, t.p)}의 독립`; case 'regime': return '정권 교체'; case 'disarm': return '군대 축소'; } return ''; }
 // how two nations stand to each other, in one or two words
 export function stance(app, n, to) { const { G, S } = app; if (n < 0 || n === to) return ['우리나라', 'good']; if (atWar(G, n, to)) return ['전쟁 중', 'bad']; if (S.N[to].vas === n) return [VT[S.N[to].vt] || '속국', 'good']; if (S.N[n].vas === to) return ['종주국', 'warn']; if (treaty(G, n, to, 'ally')) return ['동맹', 'good']; if (sameBloc(G, n, to)) return ['한 진영', 'good']; if (treaty(G, n, to, 'marry')) return ['혼인 동맹', 'good']; if (treaty(G, n, to, 'pact')) return ['불가침', 'good']; if (treaty(G, n, to, 'truce')) return ['휴전', 'warn']; if (treaty(G, n, to, 'embargo')) return ['금수', 'bad']; return feel(opinion(G, to, n)); }

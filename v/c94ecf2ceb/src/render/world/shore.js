@@ -1,0 +1,23 @@
+// Where exactly the water begins around a town. The picture of the shore lives on the graphics chip (rough for the whole earth, fine where fine tiles are loaded);
+// a small map of the surroundings of one town is drawn from it and read back without waiting, so that streets end at the quay and nobody builds in a bay.
+import * as THREE from 'three';
+export const M = 64, E = 1.2, DEG = 63.7 / 111.2; // points of a map along one side, half its width in units (1 unit = 63.7 km), degrees in one unit
+const FRAG = /* glsl */`precision highp float; varying vec2 vUv; uniform highp sampler2D tCoast, tFine; uniform vec4 uTile; uniform vec3 uAt; uniform float uKt, uFine;
+void main(){ vec2 p = (vUv * 2. - 1.) * ${E.toFixed(2)} * ${DEG.toFixed(6)}; float la = uAt.x + p.y, lo = uAt.y + p.x / max(.15, cos(la * .01745329)); vec2 uv = vec2(fract((lo + 180.) / 360.), (90. - la) / 180.); float km;
+  if (uFine > .5) { vec2 t = (uv - uTile.xy) * uTile.zw; if (t.x < 0. || t.y < 0. || t.x > 1. || t.y > 1.) discard; t = t * .99224806 + .00387597; km = (texture2D(tFine, vec2(t.x, t.y * .5)).r * 255. - 128.) * uKt; if (abs(km) > 100. * uKt) km = sign(km) * max(abs(km), 8.); } else km = (texture2D(tCoast, vec2(uv.x, uv.y * .5)).r * 255. - 128.) * 1.2225;
+  gl_FragColor = vec4(clamp(km / 64. + .5, 0., 1.), 0., 0., 1.); }`;
+export class Shore {
+  constructor(globe) { this.gl = globe.gl; this.s = globe.surface; this.busy = 0; this.u = { tCoast: { value: null }, tFine: { value: null }, uTile: { value: new THREE.Vector4() }, uAt: { value: new THREE.Vector3() }, uKt: { value: 1 }, uFine: { value: 0 } }; }
+  // the tiles that cover a place, the finest last, and a mark that changes when a finer one has come
+  tiles(la, lo) { const u = (lo + 180) / 360, v = (90 - la) / 180, dv = E * DEG / 180, du = dv / 2 / Math.max(.15, Math.cos(la * .01745)), L = []; for (const t of this.s.tiles?.values() || []) { if (t.state !== 2 || !t.batch) continue; const q = t.batch.U.uTile.value; if (u + du > q.x && u - du < q.x + 1 / q.z && v + dv > q.y && v - dv < q.y + 1 / q.w) L.push([t.l, t.batch.U, u >= q.x && u < q.x + 1 / q.z && v >= q.y && v < q.y + 1 / q.w]); } L.sort((a, b) => a[0] - b[0]); return L; }
+  level(la, lo) { let l = 0; for (const t of this.tiles(la, lo)) if (t[2]) l = Math.max(l, t[0] + 1); return l; }
+  // calls back with kilometres to the shore, more than 0 on land, row by row from south to north
+  prep() { const U = this.u; if (!this.rt) { this.rt = new THREE.WebGLRenderTarget(M, M, { depthBuffer: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }); this.scene = new THREE.Scene(); const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.mat = new THREE.ShaderMaterial({ vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader: FRAG, uniforms: U, depthTest: false, depthWrite: false })); q.frustumCulled = false; this.scene.add(q); this.cam = new THREE.Camera(); } }
+  read(la, lo, ok) { const g = this.gl, U = this.u; if (!this.s.u.tCoast.value?.isTexture) return false; this.prep();
+    const L = this.tiles(la, lo), old = g.getRenderTarget(), tm = g.toneMapping, cs = g.outputColorSpace, ac = g.autoClear; g.toneMapping = THREE.NoToneMapping; g.outputColorSpace = THREE.LinearSRGBColorSpace; g.autoClear = false; g.setRenderTarget(this.rt); U.uAt.value.set(la, lo, 0); U.tCoast.value = U.tFine.value = this.s.u.tCoast.value; U.uFine.value = 0; g.render(this.scene, this.cam);
+    for (const [, B] of L) { if (!B.tTileC.value) continue; U.tFine.value = B.tTileC.value; U.uTile.value.copy(B.uTile.value); U.uKt.value = B.uKt.value; U.uFine.value = 1; g.render(this.scene, this.cam); }
+    const b = new Uint8Array(M * M * 4), done = v => { this.busy--; const km = new Float32Array(M * M); if (v) for (let i = 0; i < km.length; i++) km[i] = (b[i * 4] / 255 - .5) * 64; ok(v ? km : null); }; this.busy++; let p; try { p = g.readRenderTargetPixelsAsync(this.rt, 0, 0, M, M, b); } catch { p = null; } g.setRenderTarget(old); g.toneMapping = tm; g.outputColorSpace = cs; g.autoClear = ac; if (p) p.then(() => done(true), () => done(false)); else done(false); return true; }
+  dispose() { this.rt?.dispose(); this.mat?.dispose(); }
+}
+// a value of such a map at x (east), y (north) in units
+export const look = (A, x, y) => { const u = Math.min(M - 1.001, Math.max(0, (x / E * .5 + .5) * M - .5)), v = Math.min(M - 1.001, Math.max(0, (y / E * .5 + .5) * M - .5)), i = u | 0, j = v | 0, a = u - i, b = v - j; return (A[j * M + i] * (1 - a) + A[j * M + i + 1] * a) * (1 - b) + (A[(j + 1) * M + i] * (1 - a) + A[(j + 1) * M + i + 1] * a) * b; };

@@ -1,0 +1,4 @@
+// A file of the game. The page has asked for the first ones long before the code was there (index.html, globalThis.early); a line that breaks in the middle is asked again before anybody is troubled.
+// (not by <link rel="preload" as="fetch">: Chrome sometimes breaks off a big file that is taken over from such a link while it is still coming in)
+const ask = async (url, how) => { const r = await fetch(url); if (!r.ok) throw Object.assign(new Error((how === 'json' ? '자료를 읽지 못했습니다: ' : '그림을 읽지 못했습니다: ') + url), { no: r.status }); return r[how](); };
+export async function get(url, how = 'blob') { const E = globalThis.early; let p = E?.[url]; if (p) delete E[url]; for (let i = 0; ; i++) try { return await (p || ask(url, how)); } catch (e) { if (i > 2 || e.no === 404 && !p) throw e; p = null; await new Promise(r => setTimeout(r, 300 + i * 900)); } }

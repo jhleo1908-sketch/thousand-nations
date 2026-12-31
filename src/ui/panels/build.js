@@ -1,8 +1,8 @@
 // 발전: works, knowledge and wonders under one roof. Here are the works of the nation, the provinces to choose from, and the wonders of the world.
 import { won, h, ic, btn, bar, sec, row, card, figs, fold, lead, tabs, sw, effs, effText, cost, note } from '../dom.js'; import { photo, flag } from '../look.js'; import { tierName, townPic } from './province.js';
 import { num, signed, josa, yearText } from '../../core/util.js'; import { TRACKS, TRACK_KEYS, ERAS } from '../../data/rules.js'; import { TI, maxTier, sameBloc } from '../../engine/core.js'; import { stepAt } from '../../engine/db.js'; import { buildSlots, building, wonderBuilt, wonderSite, wonderCost, canWonder, countCol, colonySlots, canBuild, canColonize, rushCost } from '../../engine/economy.js'; import { buildAdvice } from '../../engine/counsel.js';
-// the three doors of 발전, the same in both panels
-export const growTabs = (app, cur) => tabs([['build', '건설'], ['tech', '연구'], ['wonder', '불가사의']], cur, k => { if (k === cur) return; app.audio.sfx('tap'); app.open(k, {}, { root: true }); });
+// the four doors of 발전, the same in every panel
+export const growTabs = (app, cur) => tabs([['build', '건설'], ['tech', '연구'], ['arms', '무기'], ['wonder', '불가사의']], cur, k => { if (k === cur) return; app.audio.sfx('tap'); app.open(k, {}, { root: true }); });
 export const growSign = i => h('span.pill', null, ic(i, 26));
 const CNT = ['', '하나', '둘', '셋', '넷', '다섯', '여섯', '일곱', '여덟', '아홉', '열']; export const count = n => CNT[n] || `${num(n)}가지`;
 // how long some turns are, in years

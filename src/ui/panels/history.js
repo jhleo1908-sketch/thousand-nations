@@ -6,7 +6,7 @@ export function history(app, a) {
   const { S } = app, t = ALIAS[a.tab] || a.tab, tab = TAB[t] ? t : 'news'; return { title: '역사', sub: `${yearText(S.year)} · ${ERAS[eraAt(S.year)].ko} 시대`, pic: h('span.pill', null, ic('book', 26)), size: 'full', tabs: tabs([['news', '소식'], ['chron', '연대기'], ['stat', '통계'], ['win', '평가']], tab === 'rul' ? 'chron' : tab, k => app.tab(k)), body: TAB[tab](app, a) };
 }
 // what a line of news leads to: a place on the map first, else a person, a nation or a panel
-const goOf = (app, n) => { const { S, me } = app; if (n.offer) return () => app.go({ panel: 'offer', id: n.offer }); if (n.vote) return () => app.open('diplo', { tab: 'council' }); if (n.go === 'tech') return () => app.open('tech'); if (n.p >= 0) return () => app.land(n.p, true); if (n.h && S.H[n.h]) return () => app.open('person', { h: n.h }); if (n.n >= 0 && S.N[n.n]?.alive) return () => n.n === me ? app.open('nation') : app.open('state', { n: n.n }); return null; };
+const goOf = (app, n) => { const { S, me } = app; if (n.offer) return () => app.go({ panel: 'offer', id: n.offer }); if (n.vote) return () => app.open('diplo', { tab: 'council' }); if (n.go === 'tech') return () => app.open('tech'); if (n.arm) return () => app.open('unit', { id: n.arm }); if (n.p >= 0) return () => app.land(n.p, true); if (n.h && S.H[n.h]) return () => app.open('person', { h: n.h }); if (n.n >= 0 && S.N[n.n]?.alive) return () => n.n === me ? app.open('nation') : app.open('state', { n: n.n }); return null; };
 const gap = n => h('div', { style: { height: n + 'px' } });
 const nameOf = (S, app, n) => S.N[n] ? S.N[n].alive ? app.nm(n) : S.N[n].name0 || S.N[n].ln || '' : '';
 const TAB = {

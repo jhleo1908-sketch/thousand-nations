@@ -9,7 +9,7 @@ import { newRuler, fillCourt, fillGenerals, makePerson, spawnHistoric, hostOf } 
 import { statNations, provFood, calc, giveWonder } from './economy.js';
 import { addCorps, compose, regMen, UPKEEP, fleetComp, startTurn, corpsLimit, corpsUpkeep, STANCES, spreadOut } from './military.js';
 import { updateSight, contact, TERRAIN } from './geo.js';
-import { startWar, makeVassal, opinion } from './diplomacy.js';
+import { startWar, makeVassal, opinion } from './diplomacy.js'; import { armsStart } from './arms.js';
 import { dynastyName, nationName } from './names.js';
 import { cityName, nationOfIso, stepAt } from './db.js';
 
@@ -42,6 +42,8 @@ export function newGame(DB, scen = 'dawn', opt = {}) {
   if (scen === 'dawn') for (const q of S.N) { S.P[q.cap].b[TI.farm] = 0; }
   // calibration: the land feeds and enriches people as it really did at that date; the correction fades with time
   for (let p = 0; p < NP; p++) { const x = S.P[p]; if (x.o < 0) continue; const m = G.C.N[x.o].m; const f = provFood(G, p, m); x.kf = +clamp(x.pop * (scen === 'dawn' ? 1.35 : 1.13) / Math.max(.5, f), .2, 8).toFixed(3); } statNations(G); for (const n of G.C.order.slice()) { const t = target(scen, S.N[n].k, S.N[n].cu, y, DB); if (!t) continue; const c = G.C.N[n], f = clamp(t / Math.max(1, c.pc), .06, 5); for (const p of c.provs) S.P[p].kp = +f.toFixed(3); } statNations(G); statNations(G);
+  // the arms every country knows how to make
+  armsStart(G);
   // treasuries, stores, armies
   for (const n of G.C.order.slice()) { const q = S.N[n], c = G.C.N[n], x = XN[q.k] || {}, e = c.ec; q.gold = Math.round(e.rev * (x.gold ?? .9) + (scen === 'dawn' ? 30 : 0)); q.mat = Math.round(e.mat * 3 + 10); q.food = .7; q.auth = 25; q.cult = c.cu * (scen === 'dawn' ? 0 : 6 + 10 * Math.max(0, .9 - (lookup(LAG[scen], q.k, q.cu) || 0) / 600)); if (FORCES[scen]?.[q.k]) { forces(G, n, FORCES[scen][q.k], AID[scen]?.[q.k], FOUGHT[scen]?.[q.k]); continue; } army(G, n, scen, x); muster(G, n, clamp(.4 + .6 * (x.army ?? ARMY[scen]?.[q.k] ?? 1), 1, 2)); }
   index(G); statNations(G); if (NUKES[scen]) { for (const k in NUKES[scen]) if (idx[k] !== undefined) S.N[idx[k]].nuke = NUKES[scen][k]; S.nkF = 1; } if (scen === 'today') { S.climate = 24; S.flags.warm25 = 0; S.wc = { y: 1945, last: 0 }; S.sf = { 1: [idx.russia ?? -1, 1957], 2: [idx.russia ?? -1, 1961] }; S.evw = { atom_secret: 1, nations_council: 1 }; for (const [k, v] of [['usa', 2], ['russia', 2], ['china', 2], ['france', 1], ['japan', 1], ['india', 1], ['germany', 1], ['britain', 1], ['korea', 1]]) if (idx[k] !== undefined) S.N[idx[k]].space = v; }

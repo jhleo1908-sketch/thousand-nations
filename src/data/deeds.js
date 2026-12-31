@@ -6,6 +6,7 @@ export const BRANCHES = [
   ['war', '정복', 'swords', '싸움터에서 이루는 일입니다.'],
   ['sea', '바다와 탐험', 'compass', '지도의 빈 곳을 채워 갑니다.'],
   ['tech', '학문과 기술', 'research', '배움이 세상을 바꿉니다.'],
+  ['arms', '무기', 'arms', '장인들의 손끝에서 전쟁이 바뀝니다.'],
   ['work', '건설', 'wonder', '돌과 쇠로 남기는 이름입니다.'],
   ['dip', '외교', 'diplomacy', '싸우지 않고 얻는 길입니다.'],
   ['folk', '백성과 살림', 'people', '나라의 바탕은 사람입니다.'],
@@ -14,7 +15,7 @@ export const BRANCHES = [
   ['win', '승리', 'star', '이야기를 끝까지 이끕니다.'],
   ['world', '여러 나라', 'globe', '남의 눈으로 세상을 봅니다.'],
   ['egg', '숨은 이야기', 'eye', '곳곳에 숨은 것들입니다.']];
-const era = e => f => f.era >= e ? 1 : 0, has = t => f => f.has(t) ? 1 : 0, won = k => f => f.won === k || f.wins.includes(k) ? 1 : 0;
+const era = e => f => f.era >= e ? 1 : 0, has = t => f => f.has(t) ? 1 : 0, arm = k => f => f.arm(k) ? 1 : 0, won = k => f => f.won === k || f.wins.includes(k) ? 1 : 0;
 export const DEEDS = {
   step: [
     ['begin', '', 1, 'flag', '나라의 문을 열다', '한 나라를 골라 첫 턴을 보냅니다.', 1, f => f.turns],
@@ -83,6 +84,21 @@ export const DEEDS = {
     ['t_vaccine', 'learn1', 2, 't_vaccine', '아이들이 자라는 나라', '종두와 공중위생을 익힙니다.', 1, has('vaccine')],
     ['t_rights', 't_vaccine', 2, 't_humanrights', '사람은 누구나', '인권과 국제기구를 익힙니다.', 1, has('humanrights')],
     ['t_all', 't_rights', 4, 'techtree', '모든 것을 배운 나라', '한 나라로 기술 백스무 가지를 모두 익힙니다.', 120, f => f.techs, '가지']],
+  arms: [
+    ['arm1', '', 1, 'arms', '첫 시제품', '새 무기 하나를 직접 개발합니다.', 1, f => f.c.ar],
+    ['arm10', 'arm1', 2, 'arms', '열 개의 시제품', '새 무기 열 가지를 개발합니다.', 10, f => f.c.ar, '가지'],
+    ['arm40', 'arm10', 3, 'arms', '불이 꺼지지 않는 대장간', '새 무기 마흔 가지를 개발합니다.', 40, f => f.c.ar, '가지'],
+    ['museum', 'arm40', 4, 'book', '무기 박물관', '한 나라로 무기 백 가지를 갖춥니다.', 100, f => f.armKinds, '가지'],
+    ['afirst1', 'arm1', 2, 'star', '아무도 본 적 없는 무기', '무기 하나를 세계에서 가장 먼저 만들어 냅니다.', 1, f => f.c.af],
+    ['afirst10', 'afirst1', 3, 'star', '모두가 베끼는 설계', '무기 열 가지를 세계에서 가장 먼저 만들어 냅니다.', 10, f => f.c.af, '가지'],
+    ['tank', 'arm1', 2, 'u_mob', '땅 위를 달리는 배', '전차를 갖춥니다.', 1, arm('tank')],
+    ['jet', 'tank', 2, 'u_air', '하늘을 가르는 소리', '제트 전투기를 갖춥니다.', 1, arm('jetwing')],
+    ['laser', 'jet', 3, 'u_def', '빛으로 막다', '레이저 방공포를 갖춥니다.', 1, arm('laserad')],
+    ['better1', 'arm1', 1, 'upgrade', '한 번 더 두드리다', '가진 무기를 더 좋게 고칩니다.', 1, f => f.c.ai],
+    ['better3', 'better1', 2, 'upgrade', '더 고칠 데가 없다', '한 무기를 세 번 고칩니다.', 3, f => f.armTop, '번'],
+    ['aname', 'better1', 1, 'edit', '이름을 얻은 무기', '무기에 직접 이름을 지어 줍니다.', 1, f => f.c.an],
+    ['own1', 'aname', 2, 'c_reform', '나만의 군단', '직접 짠 군단을 모읍니다.', 1, f => f.c.ao],
+    ['sell1', 'arm1', 2, 'trade', '믿고 넘기는 설계', '우리 무기를 다른 나라에 팝니다.', 1, f => f.c.as]],
   work: [
     ['build1', '', 1, 'build', '첫 삽', '시설 하나를 다 짓습니다.', 1, f => f.c.bd],
     ['build25', 'build1', 1, 'build', '망치 소리', '시설 스물다섯 곳을 짓습니다.', 25, f => f.c.bd, '곳'],

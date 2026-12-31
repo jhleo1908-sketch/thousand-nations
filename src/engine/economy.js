@@ -89,7 +89,7 @@ export function statNations(G) { for (const _ of statSteps(G)); }
 // the same in small pieces, for a page that must stay alive (app/game.js)
 export function* statSteps(G) { sync(G); const A = []; for (let i = 0; i < G.S.N.length; i++) if (G.S.N[i].alive) A.push(i); if (!G.C.order) G.C.order = A; for (const n of A) { calcOwn(G, n); yield; } const W = tradeWeb(G, A); yield; for (const n of A) { calcAll(G, n, W); yield; } rankNations(G, A); }
 export function rankNations(G, A) { const { S, C } = G; let g = 0, p = 0, m = 0; for (const n of A) { const c = C.N[n]; c.mil = 0; for (const id of c.corps) c.mil += corpsStrength(G, S.K[id]); g += c.gdp; p += c.pop; m += c.mil; } for (const n of A) { const c = C.N[n]; c.pw = 1000 * (.45 * c.gdp / (g || 1) + .2 * c.pop / (p || 1) + .35 * c.mil / (m || 1)); } const L = A.slice().sort((a, b) => C.N[b].pw - C.N[a].pw); L.forEach((n, i) => { C.N[n].rank = i + 1; }); C.order = L; }
-function corpsStrength(G, k) { let s = 0; for (const u of k.u) { const d = G.DB.unit[u[0]]; s += (d.sh + d.fi + d.df) * u[1]; } return s * edge(G, k.o) * (k.k === 'sea' ? .5 : 1) * G.DB.R.ERAS[Math.max(0, G.C.N[k.o].era)].men / 1000; }
+function corpsStrength(G, k) { const w = G.S.N[k.o].wp?.k; let s = 0; for (const u of k.u) { const d = G.DB.unit[u[0]], b = w?.[u[0]]; s += (b ? (d.sh + d.fi) * (1 + .06 * b[0]) + d.df * (1 + .08 * b[1]) : d.sh + d.fi + d.df) * u[1]; } return s * edge(G, k.o) * (k.k === 'sea' ? .5 : 1) * G.DB.R.ERAS[Math.max(0, G.C.N[k.o].era)].men / 1000; }
 
 // ---------------------------------------------------------------- trade with every nation in reach
 const REACH_T = [900, 1600, 2600, 4500, 9000, 14000, 20000, 20000];

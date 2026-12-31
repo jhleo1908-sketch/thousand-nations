@@ -1,6 +1,8 @@
 // 천 개의 나라 - core rule tables. Every other data file refers to the keys defined here.
 // Effects use the keys of EFFECTS. '%' effects are fractions (0.1 = +10%), '+' effects are flat numbers.
 
+import { NEW, OLD } from './arms.js';
+
 // ---------------------------------------------------------------- calendar
 export const ERAS = [
   { key: 'ancient',    ko: '고대', from: -4000, to: -800, step: 40, men: 1000 },
@@ -258,13 +260,13 @@ const U = [
   ['combateng','전투 공병','eng',4,5,'totalecon',50,70,90,3,2.4,null],
   ['mechengineer','기계화 공병','eng',5,6,'jetage',100,120,160,5,3.0,'oil'],
   ['nanoeng','나노 공병','eng',6,7,'nanofab',180,220,300,6,3.4,'rare'],
-  ['biplane','정찰·전투기','air',0,5,'aviation',10,60,20,6,4.0,'oil'],
-  ['bomber','폭격 비행단','air',1,5,'carrier',20,130,40,7,5.0,'oil'],
-  ['jetwing','제트 전투비행단','air',2,6,'jetage',40,240,90,9,6.0,'oil'],
-  ['stealthwing','스텔스 비행단','air',3,6,'precision',60,360,140,10,7.0,'rare'],
-  ['dronewing','무인 비행단','air',4,7,'dronewar',90,480,200,11,5.6,'rare'],
-  ['aerospace','궤도 전투비행단','air',5,7,'orbitalarm',140,760,320,14,7.0,'rare'],
-  ['ballistic','미사일 여단','msl',0,6,'missile',0,340,40,6,6.0,'oil'],
+  ['biplane','복엽 전투기','air',0,5,'aviation',10,60,20,6,4.0,'oil'],
+  ['bomber','폭격기','air',1,5,'carrier',20,130,40,7,5.0,'oil'],
+  ['jetwing','제트 전투기','air',2,6,'jetage',40,240,90,9,6.0,'oil'],
+  ['stealthwing','스텔스 전투기','air',3,6,'precision',60,360,140,10,7.0,'rare'],
+  ['dronewing','무인 전투기','air',4,7,'dronewar',90,480,200,11,5.6,'rare'],
+  ['aerospace','궤도 전투기','air',5,7,'orbitalarm',140,760,320,14,7.0,'rare'],
+  ['ballistic','탄도 미사일','msl',0,6,'missile',0,340,40,6,6.0,'oil'],
   ['orbstrike','궤도 타격대','msl',1,7,'orbitalarm',0,800,120,10,7.0,'rare'],
   // sea
   ['galley','갤리선','nav',0,0,'boat',6,3,7,3,1.6,'timber'],
@@ -279,9 +281,14 @@ const U = [
   ['nucfleet','핵추진 기동함대','nav',9,6,'precision',180,1400,1100,17,7.4,'uranium'],
   ['dronefleet','무인 함대','nav',10,7,'dronewar',260,2300,1800,19,6.4,'rare'],
 ];
-export const UNITS = U.map(([id, ko, cat, tier, era, tech, sh, fi, df, mv, cost, need]) => ({ id, ko, cat, tier, era, tech, sh, fi, df, mv, cost, need }));
+// The book of weapons (data/arms.js) adds the ones that have to be developed, and says of all of them when they came, what they are and what they are good against.
+const TAG = u => u.cat === 'inf' ? ['foot'] : u.cat === 'mob' ? [['armor', 'car', 'carrier', 'train'].includes(u.job) ? 'armor' : 'horse'] : u.cat === 'nav' ? ['ship'] : u.cat === 'air' ? ['air'] : u.cat === 'msl' ? ['msl'] : ['gun'];
+const FULL = [...U.map(([id, ko, cat, tier, era, tech, sh, fi, df, mv, cost, need]) => { const [year, job, vs = {}, o = {}] = OLD[id]; return { id, ko, cat, tier, era, tech, sh, fi, df, mv, cost, need, year, job, vs, ...o, core: o.dev ? 1 : 0 }; }), ...NEW];
+const NO = [...Object.keys(OLD), ...NEW.map(u => u.id)]; /* the number under which a saved game remembers a weapon: new weapons may only be added at the end of data/arms.js */
+export const CATLIST = ['inf', 'mob', 'rng', 'def', 'eng', 'air', 'msl', 'nav'];
+export const UNITS = CATLIST.flatMap(c => FULL.filter(u => u.cat === c).sort((a, b) => a.tier - b.tier)).map(u => ({ ...u, tag: u.tag || TAG(u), sg: u.sg || 1, no: NO.indexOf(u.id) }));
 export const CATS = {
-  inf: { ko: '보병', role: '전선을 지키고 땅을 점령합니다.' }, mob: { ko: '기동', role: '돌파와 추격에 강합니다.' }, rng: { ko: '화력', role: '먼 거리에서 적을 무너뜨립니다.' },
+  inf: { ko: '보병', role: '전선을 지키고 땅을 점령합니다.' }, mob: { ko: '기동', role: '돌파와 추격에 강합니다.' }, rng: { ko: '화력', role: '먼 거리에서 적을 무너뜨립니다.' }, def: { ko: '방어 무기', role: '기병과 전차, 비행기를 막아 냅니다.' },
   eng: { ko: '공병', role: '요새를 무너뜨리고 강을 건넙니다.' }, air: { ko: '항공', role: '하늘에서 전투를 지원합니다.' }, msl: { ko: '미사일', role: '아주 먼 목표를 타격합니다.' }, nav: { ko: '해군', role: '바다를 지배하고 수송을 지킵니다.' },
 };
 // land corps templates: share of each branch in a full corps of 12 regiments, by calendar period (indexes of ERAS)
@@ -290,6 +297,7 @@ export const TEMPLATES = [
   { key: 'mobile',   ko: '기동 군단', desc: '빠르게 돌파하고 포위합니다.', mix: { inf: 3, mob: 7, rng: 2, eng: 0, air: 0 }, modern: { inf: 3, mob: 5, rng: 2, eng: 1, air: 1 } },
   { key: 'siege',    ko: '공성 군단', desc: '요새와 도시를 함락합니다.', mix: { inf: 6, mob: 0, rng: 3, eng: 3, air: 0 }, modern: { inf: 5, mob: 0, rng: 4, eng: 2, air: 1 } },
   { key: 'guard',    ko: '수비 군단', desc: '값싸고 방어에 강합니다.', mix: { inf: 9, mob: 0, rng: 3, eng: 0, air: 0 }, modern: { inf: 8, mob: 0, rng: 3, eng: 1, air: 0 } },
+  /* only with aircraft; before them it is the first one, and the list leaves it out */ { key: 'sky', ko: '항공 군단', desc: '하늘을 차지하고 위에서 두드립니다.', mix: { inf: 6, mob: 2, rng: 3, eng: 1, air: 0 }, modern: { inf: 4, mob: 1, rng: 1, eng: 1, air: 5 } },
 ];
 
 // ---------------------------------------------------------------- province development: 10 tracks x 8 tiers

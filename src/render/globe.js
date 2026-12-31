@@ -51,7 +51,7 @@ export class Globe {
   highlight({ selected = null, reach = null, targets = null } = {}) { const t = this.surface.table, sel = selected === null || selected === undefined ? null : typeof selected === 'number' ? new Set([selected]) : new Set(selected), n = PW; for (let p = 0; p < n; p++) { t[(3 * PW + p) * 4 + 2] = sel && sel.has(p) ? 1 : 0; const o = (4 * PW + p) * 4; t[o] = reach && reach[p] ? 255 : 0; t[o + 1] = 0; } for (const p of targets || []) t[(4 * PW + p) * 4 + 1] = 255; this.surface.u.uReachOn.value = reach || targets ? 1 : 0; this.surface.touch(); this.wake(.3); }
   setEra(e) { this.era = e; for (const l of this.layers) l.setEra?.(e); this.wake(.3); } setNight(v) { this.night = v; this.wake(.3); }
   // where in the year the planet stands (0 = the first of January) and how strongly it shows
-  setSeason(x, amp = 1) { const u = this.surface.u, a = x * 6.28318530718; u.uSeason.value.set(-Math.cos(a - .38), Math.sin(a - .38), amp, 0); this.season = x; for (const l of this.layers) l.setSeason?.(x, amp); }
+  setSeason(x, amp = 1) { const u = this.surface.u, a = x * 6.28318530718; u.uSeason.value.set(-Math.cos(a - .38), Math.sin(a - .38), amp, 0); this.season = x; modelUniforms.uSeason.value.copy(u.uSeason.value); for (const l of this.layers) l.setSeason?.(x, amp); }
   addLayer(l) { this.layers.push(l); if (l.group) this.scene.add(l.group); l.setQuality?.(this.quality); this.wake(.3); return l; } removeLayer(l) { const i = this.layers.indexOf(l); if (i >= 0) this.layers.splice(i, 1); if (l.group) this.scene.remove(l.group); l.dispose?.(); this.wake(.2); }
   // ---- geometry helpers
   heightAt(lat, lon) { return this.surface.heightAt(lat, lon); }

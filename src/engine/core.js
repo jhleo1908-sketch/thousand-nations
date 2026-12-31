@@ -137,6 +137,8 @@ export function relMap(S) { const M = new Map(); M.by = new Map(); for (const k 
 const pair = (M, a, b) => { for (let i = 0; i < 2; i++) { const L = M.by.get(a); if (L) L.push(b); else M.by.set(a, [b]); const t = a; a = b; b = t; } };
 // the nations that n has any history with (in no special order)
 export const partners = (G, n) => G.C.rel.by.get(n) || [];
+// how many turns of food the granaries hold
+export const granary = (G, n) => 1 + .12 * Math.max(0, G.C.N[n].era) + (has(G, n, 'pottery') ? .3 : 0);
 export const overlord = (G, n) => G.S.N[n].vas;
 export const sameBloc = (G, a, b) => a === b || a >= 0 && b >= 0 && (G.S.N[a].vas === b || G.S.N[b].vas === a || (G.S.N[a].vas >= 0 && G.S.N[a].vas === G.S.N[b].vas) || treaty(G, a, b, 'ally'));
 // may a corps of n stand in province p without a war?

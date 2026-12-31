@@ -3,7 +3,7 @@ import { Pool, frameAt, layOn } from './pool.js'; import { move, rnd } from './g
 const make = key => { const [t, k, n] = key.split('|'); return t === 'g' ? grove(k, +n, 1 + (n | 0) % 3) : t === 'a' ? animal(k) : t === 'i' ? iceberg() : rock(k); };
 const HERD = { steppe: ['horses', 'horses', 'sheep', 'camels'], savanna: ['elephants', 'lions', 'deer'], tundra: ['reindeer'], taiga: ['reindeer', 'deer'], desert: ['camels'], plain: ['deer', 'horses', 'cranes'], forest: ['deer', 'cranes'], jungle: ['elephants', 'cranes'], hill: ['sheep', 'deer'], mountain: ['sheep', 'cranes'], ice: [] };
 export class Flora {
-  constructor(ground, eye) { this.g = ground; this.eye = eye; this.pool = new Pool(make, modelMaterial(), { keep: 60, budget: 4 }); this.group = this.pool.group; this.cells = new Map(); this.wide = new Map(); this.on = true; this.dens = 1; }
+  constructor(ground, eye) { this.g = ground; this.eye = eye; this.pool = new Pool(make, modelMaterial({ ground: 1 }), { keep: 60, budget: 4 }); this.group = this.pool.group; this.cells = new Map(); this.wide = new Map(); this.on = true; this.dens = 1; }
   setQuality(q) { this.dens = q === 'low' ? .4 : q === 'high' ? 1.3 : 1; this.max = q === 'low' ? 11 : q === 'high' ? 22 : 17; this.top = q === 'low' ? 300 : q === 'high' ? 900 : 640; this.cells.clear(); this.wide.clear(); if (q === 'low') { if (this.shade) this.group.remove(this.shade.mesh); this.shade = null; } else if (!this.shade) { this.shade = new Shade(900); this.group.add(this.shade.mesh); } }
   // nothing grows on land that nobody has seen yet
   hide(L) { const old = this.hid; this.hid = L; if (!old || L.some((v, i) => v !== old[i])) { this.cells.clear(); this.wide.clear(); } }

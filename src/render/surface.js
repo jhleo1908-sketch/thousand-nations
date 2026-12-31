@@ -92,7 +92,7 @@ void main(){
     { lv = clamp(log2(3.6 * cp / 9.77), 0., 5.); float tx = exp2(lv) * .6 / 4096.; vec2 e = vec2(tx, -tx); float k1 = textureLod(tCoast, cuv + e.xx, lv).r, k2 = textureLod(tCoast, cuv + e.xy, lv).r, k3 = textureLod(tCoast, cuv + e.yx, lv).r, k4 = textureLod(tCoast, cuv + e.yy, lv).r; kb = ((k1 + k2 + k3 + k4) * 63.75 - 128.) * 1.2225; G = vec2((k1 + k2 - k3 - k4) / max(cl, .08), k1 + k3 - k2 - k4) * (255. * 1.2225 / (4. * tx * 40030.)); }
     gk = length(G); float wl = kb / (max(gk, .62) * cp) + .4, th = fz * smoothstep(.22, .62, gk) /* islets and narrow sounds: the line fades before it fills them */;
     if (abs(wl) < 17. && gk > .02) { vec2 n = G / gk * max(0., -kb - 30.); /* the id map knows the owner some 90 km out */ vec2 su = uv + vec2(n.x / (40030. * max(cl, .08)), n.y / 20015.); float pm_ = textureLod(tPol, su, 0.).a, m = uMine < .5 ? 0. : uMineW > .5 && pm_ > .01 ? smoothstep(.87, .94, pm_) : smoothstep(.36, .62, mineAt(su, 1));
-      if (m > .01) { float in_ = max(0., -kb) + 1.5 * cp; vec2 iu = uv + G / gk * vec2(in_ / (40030. * max(cl, .08)), in_ / 20015.); float ki; // is there land inside this shore? an islet too small for the golden line gets no dark ring either
+      if (m > .01) { float in_ = max(0., -kb) + 2.8 * cp; vec2 iu = uv + G / gk * vec2(in_ / (40030. * max(cl, .08)), in_ / 20015.); float ki; // is there land inside this shore? an islet too small for the golden line gets no dark ring either
         #ifdef TILE
         if (uMix > .5) { vec2 it = clamp((iu - uTile.xy) * uTile.zw * .99224806 + .00387597, 0., 1.); ki = (textureLod(tTileC, vec2(it.x, it.y * .5), 0.).r * 255. - 128.) * uKt; } else
         #endif

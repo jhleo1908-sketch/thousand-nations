@@ -2,7 +2,7 @@
 // Units: population in thousands; 1 gold = a year's reference income of 100 people; food in "turns of consumption"; manpower in thousands of men.
 import { TRACKS, TRACK_KEYS, POLITY, RESOURCES, FEATS } from '../data/rules.js';
 import { clamp, rnd, chance, gauss, josa, qj, table } from '../core/util.js';
-import { TI, isNomadic, refreshNation, setOwner, has, maxTier, isAtWar, atWar, sameBloc, treaty, news, chron, fx, sync } from './core.js';
+import { granary, TI, isNomadic, refreshNation, setOwner, has, maxTier, isAtWar, atWar, sameBloc, treaty, news, chron, fx, sync } from './core.js';
 import { TERRAIN, contact, contactFresh, radius, KNOW, canSail, hops } from './geo.js';
 import { corpsUpkeep, menOf, regMen, edge } from './military.js';
 import { nationName as natName } from './names.js';
@@ -77,7 +77,7 @@ function calcAll(G, n, W = null, known = -1) {
   // costs
   let up = 0, men = 0, nav = 0, crew = 0, hired = 0; for (const id of c.corps) { const k = S.K[id]; const u = corpsUpkeep(G, k); up += u; if (k.k === 'land') { men += menOf(G, k); for (const x of k.u) if (x[3]) hired += x[1]; } else { nav++; crew += menOf(G, k); } } up *= Math.max(.3, 1 + m.upkeep) * BUDGET.army.rate[q.bud.army]; if (q.pol.power === 'feudal') up *= .92;
   const rev = base + trade + trib + occ, soft = base + trade * .5; const ex = { army: up, adm: soft * BUDGET.adm.rate[q.bud.adm], res: soft * BUDGET.res.rate[q.bud.res], wel: soft * BUDGET.wel.rate[q.bud.wel], cult: soft * BUDGET.cult.rate[q.bud.cult], infra, leak: Math.max(0, q.gold - 3 * rev) * .07 * (1 + q.corr / 50), trib: pay, debt: q.gold < 0 ? -q.gold * .08 : 0 };
-  const total = ex.army + ex.adm + ex.res + ex.wel + ex.cult + ex.infra + ex.leak + ex.trib + ex.debt; let aid = 0; for (const a of q.aid || []) aid += a.g;
+  let total = ex.army + ex.adm + ex.res + ex.wel + ex.cult + ex.infra + ex.leak + ex.trib + ex.debt; ex.care = c.era >= 6 ? .6 * Math.max(0, .85 * rev - total) : 0; total += ex.care; /* pensions and health take the greater part of what a modern state could lay by; nobody falls into debt through them */ let aid = 0; for (const a of q.aid || []) aid += a.g;
   const cons = pop + men * .6; const hv = S.hv ? S.hv[harvestZone(DB, capP)] : 1;
   c.men = men; c.force = men + crew; /* soldiers and sailors */ c.hired = hired; c.navN = nav; c.manCap = Math.max(mcap + (q.host || 0), q.arm ? 1.35 * q.arm.p * pop : 0); // q.host: soldiers who joined from beaten armies
   c.ec = { base, trade, trib, occ, aid, rev, ex, sum: total, net: rev + aid - total, mat, foodK: food, cons, fr: food * hv / Math.max(1, cons), hv, rate };
@@ -129,7 +129,7 @@ export function econTurn(G, dt) {
   for (const n of C.order.slice()) {
     const q = S.N[n], c = C.N[n], e = c.ec, m = c.m; q.gold += e.net; q.mat += e.mat; const room = e.mat * 8 + 100; if (q.mat > room) { q.gold += (q.mat - room) * .2; q.mat = room; } // the stores are full: the rest is sold cheaply
     // food: surplus fills the granaries, shortage empties them, then people starve
-    const cap = 1 + .12 * Math.max(0, c.era) + (has(G, n, 'pottery') ? .3 : 0), diff = clamp(e.fr - 1, -.6, .4); q.food = clamp(q.food + diff * (diff > 0 ? .7 : 1.1), -1, cap); let famine = 0;
+    const cap = granary(G, n), diff = clamp(e.fr - 1, -.6, .4); q.food = clamp(q.food + diff * (diff > 0 ? .7 : 1.1), -1, cap); let famine = 0;
     if (q.food < 0) { const known = q.fam; famine = clamp(-q.food * .28, .01, .22); q.food = 0; q.fam = 1; q.stab -= 4; if (n === S.me || (c.rank < 12 && !known)) { news(G, 'food', `${josa(natName(G, n), '이')} 굶주리고 있습니다. 식량이 바닥났습니다.`, n === S.me ? 2 : 0, { n, ic: 'food' }); } } else q.fam = 0;
     // money troubles
     if (q.gold < 0) { q.debtT = (q.debtT || 0) + 1; if (q.gold < -4 * Math.max(20, e.rev)) { q.gold = 0; q.stab -= 12; q.legit -= 10; q.est.merchant[1] -= 25; q.est.army[1] -= 15; for (const id of c.corps) S.K[id].org *= .4; if (n === S.me || c.rank < 40) news(G, 'gold', `${josa(natName(G, n), '이')} 빚을 갚지 못하고 파산했습니다.`, n === S.me ? 2 : 1, { n, ic: 'gold' }); if (n === S.me || c.rank < 40) chron(G, 'crisis', n, '나라의 재정이 무너졌다.'); q.debtT = 0; } } else q.debtT = 0;
